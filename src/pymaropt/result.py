@@ -812,6 +812,36 @@ print(f"Pyomo annual objective:         {objective_model:,.2f} €/year")
 print(f"Objective difference:          {objective_difference:,.6f} €/year")
 print(f"Objective check passed:        {objective_match}")
 
+
+# ============================================================
+# ANNUAL FUEL ENERGY CONSUMPTION [GWh/year]
+# ============================================================
+
+MainEng_energy_annual = (
+    np.sum(MainEng_fuel_annual * LHV_MainEng.to_numpy())
+    / 3600000
+    if active_MainEng == 1 else 0
+)
+
+AuxEng_energy_annual = (
+    np.sum(AuxEng_fuel_annual * LHV_AuxEng.to_numpy())
+    / 3600000
+    if active_AuxEng == 1 else 0
+)
+
+FC_energy_annual = (
+    np.sum(FC_fuel_annual * LHV_FC.to_numpy())
+    / 3600000
+    if active_FC == 1 else 0
+)
+
+FB_energy_annual = (
+    np.sum(FB_fuel_annual * LHV_FB.to_numpy())
+    / 3600000
+    if active_FB == 1 else 0
+)
+
+
 # ============================================================
 # TECHNOLOGY RESULTS
 # ============================================================
@@ -822,6 +852,7 @@ if active_MainEng == 1:
     technology_data.append({
         "Technology": "MainEng",
         "Fuel Consumption [ton/year]": np.sum(MainEng_fuel_annual) / 1000,
+        "Energy Consumption [GWh/year]": MainEng_energy_annual,
         "CO2 Emissions [ton/year]": np.sum(MainEng_CO2_annual) / 1000,
         "Fuel Cost [M€/year]": MainEng_Fuel_cost_annual / 1_000_000,
         "CO2 Cost [M€/year]": MainEng_CO2_cost_annual / 1_000_000,
@@ -837,6 +868,7 @@ if active_AuxEng == 1:
     technology_data.append({
         "Technology": "AuxEng",
         "Fuel Consumption [ton/year]": np.sum(AuxEng_fuel_annual) / 1000,
+        "Energy Consumption [GWh/year]": AuxEng_energy_annual,
         "CO2 Emissions [ton/year]": np.sum(AuxEng_CO2_annual) / 1000,
         "Fuel Cost [M€/year]": AuxEng_Fuel_cost_annual / 1_000_000,
         "CO2 Cost [M€/year]": AuxEng_CO2_cost_annual / 1_000_000,
@@ -852,6 +884,7 @@ if active_FC == 1:
     technology_data.append({
         "Technology": "FC",
         "Fuel Consumption [ton/year]": np.sum(FC_fuel_annual) / 1000,
+        "Energy Consumption [GWh/year]": FC_energy_annual,
         "CO2 Emissions [ton/year]": np.sum(FC_CO2_annual) / 1000,
         "Fuel Cost [M€/year]": FC_Fuel_cost_annual / 1_000_000,
         "CO2 Cost [M€/year]": FC_CO2_cost_annual / 1_000_000,
@@ -867,6 +900,7 @@ if active_BESS == 1:
     technology_data.append({
         "Technology": "BESS",
         "Fuel Consumption [ton/year]": 0,
+        "Energy Consumption [GWh/year]": 0,
         "CO2 Emissions [ton/year]": 0,
         "Fuel Cost [M€/year]": 0,
         "CO2 Cost [M€/year]": 0,
@@ -882,6 +916,7 @@ if active_FB == 1:
     technology_data.append({
         "Technology": "FB",
         "Fuel Consumption [ton/year]": np.sum(FB_fuel_annual) / 1000,
+        "Energy Consumption [GWh/year]": FB_energy_annual,
         "CO2 Emissions [ton/year]": np.sum(FB_CO2_annual) / 1000,
         "Fuel Cost [M€/year]": FB_Fuel_cost_annual / 1_000_000,
         "CO2 Cost [M€/year]": FB_CO2_cost_annual / 1_000_000,
@@ -897,6 +932,7 @@ if active_WHRE == 1:
     technology_data.append({
         "Technology": "WHRE",
         "Fuel Consumption [ton/year]": 0,
+        "Energy Consumption [GWh/year]": 0,
         "CO2 Emissions [ton/year]": 0,
         "Fuel Cost [M€/year]": 0,
         "CO2 Cost [M€/year]": 0,
@@ -912,6 +948,7 @@ if active_HP == 1:
     technology_data.append({
         "Technology": "HP",
         "Fuel Consumption [ton/year]": 0,
+        "Energy Consumption [GWh/year]": 0,
         "CO2 Emissions [ton/year]": 0,
         "Fuel Cost [M€/year]": 0,
         "CO2 Cost [M€/year]": 0,
@@ -927,6 +964,7 @@ if active_ORC == 1:
     technology_data.append({
         "Technology": "ORC",
         "Fuel Consumption [ton/year]": 0,
+        "Energy Consumption [GWh/year]": 0,
         "CO2 Emissions [ton/year]": 0,
         "Fuel Cost [M€/year]": 0,
         "CO2 Cost [M€/year]": 0,
@@ -942,6 +980,7 @@ if active_COMP == 1:
     technology_data.append({
         "Technology": "COMP",
         "Fuel Consumption [ton/year]": 0,
+        "Energy Consumption [GWh/year]": 0,
         "CO2 Emissions [ton/year]": 0,
         "Fuel Cost [M€/year]": 0,
         "CO2 Cost [M€/year]": 0,
@@ -957,6 +996,7 @@ if active_ABCH == 1:
     technology_data.append({
         "Technology": "ABCH",
         "Fuel Consumption [ton/year]": 0,
+        "Energy Consumption [GWh/year]": 0,
         "CO2 Emissions [ton/year]": 0,
         "Fuel Cost [M€/year]": 0,
         "CO2 Cost [M€/year]": 0,
@@ -975,6 +1015,7 @@ technology_results = pd.DataFrame(
     columns=[
         "Technology",
         "Fuel Consumption [ton/year]",
+        "Energy Consumption [GWh/year]",
         "CO2 Emissions [ton/year]",
         "Fuel Cost [M€/year]",
         "CO2 Cost [M€/year]",
@@ -984,6 +1025,24 @@ technology_results = pd.DataFrame(
         "CAPEX [M€/year]",
         "Total Cost [M€/year]"
     ]
+)
+
+# ============================================================
+# TOTAL ANNUAL SYSTEM RESULTS
+# ============================================================
+
+total_row = {"Technology": "TOTAL"}
+
+for column in technology_results.columns:
+    if column != "Technology":
+        total_row[column] = technology_results[column].sum()
+
+technology_results = pd.concat(
+    [
+        technology_results,
+        pd.DataFrame([total_row])
+    ],
+    ignore_index=True
 )
 
 # ============================================================

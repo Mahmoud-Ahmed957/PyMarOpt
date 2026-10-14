@@ -1329,11 +1329,11 @@ def solve_model():
     solver = pyo.SolverFactory(solver_type)
     # Configure solver options
     if solver_type == "highs":
-        solver.options["time_limit"] = 600
-        solver.options["mip_rel_gap"] = 0.05
+        solver.options["time_limit"] = solver_time_limit
+        solver.options["mip_rel_gap"] = mip_gap
     elif solver_type == "gurobi":
-        solver.options["TimeLimit"] = 600
-        solver.options["MIPGap"] = 0.05
+        solver.options["TimeLimit"] = solver_time_limit
+        solver.options["MIPGap"] = mip_gap
     else:
         raise ValueError(f"Unsupported solver: {solver_type}")
 

@@ -13,3 +13,17 @@ Results.xlsx
 
 # Package build metadata
 *.egg-info/
+
+
+# Python virtual environment and cache
+.venv/
+__pycache__/
+*.pyc
+
+# Generated optimization results
+Results.xlsx
+
+# Generated operation and energy balance figures
+docs/figures/*_Operation.png
+docs/figures/*_Power_Balance.png
+docs/figures/Ship_Power_Demand.png

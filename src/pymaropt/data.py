@@ -11,9 +11,11 @@ time_step = float(Model_settings.loc["Time step [h]", "Value"])         # Time-s
 ship_life = int(Model_settings.loc["ship LT [year]", "Value"])          # Ship lifetime [years]
 CO2_cost = float(Model_settings.loc["CO2 cost [€/tCO2]", "Value"])      # Emission cost €/ton
 solver_type = str(Model_settings.loc["Solver type", "Value"]).strip().lower()
+solver_time_limit = int(Model_settings.loc["Solver time limit [s]", "Value"])  # Seconds
+mip_gap = float(Model_settings.loc["MIP gap [%]", "Value"]) / 100.0            # Convert percentage to fraction
 
 # Technology activation settings
-Technology_settings = pd.read_excel("input_data/Model_settings.xlsx",header=7)
+Technology_settings = pd.read_excel("input_data/Model_settings.xlsx",header=9)
 Technology_settings = Technology_settings.set_index("technology")
 active_MainEng = int(Technology_settings.loc["MainEng", "Active"])
 active_AuxEng = int(Technology_settings.loc["AuxEng", "Active"])
