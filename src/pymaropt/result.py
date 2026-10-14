@@ -1045,20 +1045,169 @@ technology_results = pd.concat(
     ignore_index=True
 )
 
+
 # ============================================================
 # EXPORT RESULTS
 # ============================================================
+
+# Each technology sheet contains one row per time step and unit.
+# All operational arrays are already calculated above.
+
+operational_data = {
+    "MainEng": (
+        active_MainEng,
+        {
+            "Power [kW]": "sol_MainEng_P",
+            "ON/OFF": "sol_MainEng_onoff",
+            "Fuel [kg/step]": "sol_MainEng_fuel",
+            "Startup Cost [EUR]": "sol_MainEng_startup_cost",
+            "Exhaust Heat [kW]": "sol_MainEng_exhaust",
+        },
+    ),
+    "AuxEng": (
+        active_AuxEng,
+        {
+            "Power [kW]": "sol_AuxEng_P",
+            "ON/OFF": "sol_AuxEng_onoff",
+            "Fuel [kg/step]": "sol_AuxEng_fuel",
+            "Startup Cost [EUR]": "sol_AuxEng_startup_cost",
+            "Exhaust Heat [kW]": "sol_AuxEng_exhaust",
+        },
+    ),
+    "FC": (
+        active_FC,
+        {
+            "Power [kW]": "sol_FC_P",
+            "ON/OFF": "sol_FC_onoff",
+            "Hydrogen [kg/step]": "sol_FC_fuel",
+            "Startup Cost [EUR]": "sol_FC_startup_cost",
+        },
+    ),
+    "BESS": (
+        active_BESS,
+        {
+            "Charging Power [kW]": "sol_BESS_P_charge",
+            "Discharging Power [kW]": "sol_BESS_P_discharge",
+            "Charging into Storage [kW]": "sol_BESS_P_charge_system",
+            "Discharging from Storage [kW]": "sol_BESS_P_discharge_system",
+            "Stored Energy [kWh]": "sol_BESS_SOC",
+            "SOC [%]": "sol_BESS_SOC_percent",
+            "Charging ON/OFF": "sol_BESS_onoff_charge",
+            "Discharging ON/OFF": "sol_BESS_onoff_discharge",
+        },
+    ),
+    "FB": (
+        active_FB,
+        {
+            "Thermal Power [kW]": "sol_FB_Q",
+            "ON/OFF": "sol_FB_onoff",
+            "Fuel [kg/step]": "sol_FB_fuel",
+        },
+    ),
+    "WHRE": (
+        active_WHRE,
+        {
+            "Thermal Output [kW]": "sol_WHRE_Q_out",
+            "Thermal Input [kW]": "sol_WHRE_Q_in",
+            "ON/OFF": "sol_WHRE_onoff",
+        },
+    ),
+    "HP": (
+        active_HP,
+        {
+            "Heating Output [kW]": "sol_HP_Q_th",
+            "Cooling Output [kW]": "sol_HP_Q_cl",
+            "Heating Electrical Input [kW]": "sol_HP_P_in_th",
+            "Cooling Electrical Input [kW]": "sol_HP_P_in_cl",
+            "Heating ON/OFF": "sol_HP_onoff_th",
+            "Cooling ON/OFF": "sol_HP_onoff_cl",
+        },
+    ),
+    "ORC": (
+        active_ORC,
+        {
+            "Electrical Output [kW]": "sol_ORC_P_out",
+            "Thermal Input [kW]": "sol_ORC_Q_in",
+            "ON/OFF": "sol_ORC_onoff",
+        },
+    ),
+    "COMP": (
+        active_COMP,
+        {
+            "Cooling Output [kW]": "sol_COMP_Q_out",
+            "Electrical Input [kW]": "sol_COMP_P_in",
+            "ON/OFF": "sol_COMP_onoff",
+        },
+    ),
+    "ABCH": (
+        active_ABCH,
+        {
+            "Cooling Output [kW]": "sol_ABCH_Q_out",
+            "Thermal Input [kW]": "sol_ABCH_Q_in",
+            "ON/OFF": "sol_ABCH_onoff",
+        },
+    ),
+}
+
+
+def create_operational_table(variables):
+    """Create time-step results for every unit of a technology."""
+
+    arrays = {
+        column: np.asarray(globals()[variable_name])
+        for column, variable_name in variables.items()
+    }
+
+    first_array = next(iter(arrays.values()))
+    n_steps, n_units = first_array.shape
+
+    records = []
+
+    for t in range(n_steps):
+        for i in range(n_units):
+            row = {
+                "Time Step": t,
+                "Time [h]": t * time_step,
+                "Unit": i + 1,
+            }
+
+            for column, array in arrays.items():
+                row[column] = float(array[t, i])
+
+            records.append(row)
+
+    return pd.DataFrame(records)
+
+
 with pd.ExcelWriter(
     "Results.xlsx",
     engine="openpyxl"
 ) as writer:
 
+    # Existing annual results
     technology_results.to_excel(
         writer,
         sheet_name="Results",
         index=False,
         startrow=1
     )
+
+    # Operational results for available technologies
+    for technology, (active, variables) in operational_data.items():
+
+        if active == 1:
+            operation_table = create_operational_table(variables)
+
+            operation_table.to_excel(
+                writer,
+                sheet_name=technology,
+                index=False
+            )
+
+            print(f"Exported operational results: {technology}")
+
+print("Results.xlsx exported successfully.")
+
 
 # ============================================================
 # RETURN RESULTS

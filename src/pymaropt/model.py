@@ -960,8 +960,8 @@ def thermal_balance_rule(model, t):
         Q_FB + Q_WHRE + Q_HP
         >= P_th_demand[t] + Q_ORC + Q_ABCH
     )
-model.thermal_balance = pyo.Constraint(model.time, rule=thermal_balance_rule)
-
+if sum(P_th_demand) > 0:
+    model.thermal_balance = pyo.Constraint(model.time, rule=thermal_balance_rule)
 # ------------------------------------------------------------
 # WHRE heat allocation to ORC and ABCH
 # ------------------------------------------------------------
@@ -986,8 +986,10 @@ def WHRE_heat_allocation_rule(model, t):
         if active_ABCH == 1 else 0
     )
     return Q_ORC + Q_ABCH <= Q_WHRE
-model.WHRE_heat_allocation = pyo.Constraint(model.time, rule=WHRE_heat_allocation_rule)
-
+# Create WHRE heat allocation only when relevant technologies are active
+if active_WHRE == 1 or active_ORC == 1 or active_ABCH == 1:
+    model.WHRE_heat_allocation = pyo.Constraint(
+        model.time,rule=WHRE_heat_allocation_rule)
 
 # ============================================================
 # Cooling Balance Constraints
@@ -1019,7 +1021,8 @@ def cooling_balance_rule(model, t):
         Q_HP + Q_COMP + Q_ABCH
         >= P_cl_demand[t]
     )
-model.cooling_balance = pyo.Constraint(model.time,rule=cooling_balance_rule)
+if sum(P_cl_demand) > 0:
+    model.cooling_balance = pyo.Constraint(model.time, rule=cooling_balance_rule)
 #
 #
 #
